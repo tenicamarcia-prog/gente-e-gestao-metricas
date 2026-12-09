@@ -1605,14 +1605,6 @@ create policy "Allow all app_state" on public.app_state
               <div class="disney-circle w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 bg-slate-900">
                 ${avatarInner}
               </div>
-              <button
-                type="button"
-                onclick="event.stopPropagation(); openProfilePhotoEdit('${p.id}');"
-                title="Alterar Foto do Perfil"
-                class="edit-pencil-btn absolute bottom-0 right-0 w-8 h-8 rounded-full bg-black/85 border border-white/60 hover:border-white hover:bg-sky-600 text-white flex items-center justify-center transition shadow-lg opacity-85 group-hover:opacity-100 z-30 cursor-pointer"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-              </button>
             </div>
             <span class="text-slate-300 group-hover:text-white font-medium text-sm sm:text-base transition-colors mt-3 text-center leading-tight">
               ${p.name}
