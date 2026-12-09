@@ -382,6 +382,9 @@ html_template = r'''<!DOCTYPE html>
 
         <!-- Right: Action Pills & Profile -->
         <div class="flex items-center gap-2 shrink-0">
+          <button id="spotifyNavBtn" onclick="toggleSpotifyWidget()" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-[#1DB954]/10 hover:bg-[#1DB954]/20 border border-[#1DB954]/30 text-[#15803d] text-xs font-bold items-center gap-1.5 transition" title="Player Spotify">
+            <i data-lucide="music" class="w-3.5 h-3.5"></i> <span class="hidden lg:inline">Spotify</span>
+          </button>
           <button id="supabaseStatusBtn" onclick="openSupabaseModal()" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold items-center gap-1.5 transition" title="Sincronização Supabase">
             <i data-lucide="cloud" class="w-3.5 h-3.5"></i> <span id="supabaseStatusLabel" class="hidden lg:inline">Nuvem</span>
           </button>
@@ -3433,7 +3436,102 @@ create policy "Allow all app_state" on public.app_state
     // Inicializar tela de perfis e sincronizar com Supabase
     renderProfileSelectionScreen();
     loadFromSupabase();
+
+    // =========================================================================
+    // MINI-PLAYER SPOTIFY FLUTUANTE
+    // =========================================================================
+    const SPOTIFY_STORAGE_KEY = 'ateky_spotify_url';
+    const DEFAULT_SPOTIFY_EMBED = 'https://open.spotify.com/embed/playlist/37i9dQZF1DX8Uebhn9wzrS?utm_source=generator&theme=0';
+    let SPOTIFY_OPEN = false;
+    let SPOTIFY_MINIMIZED = false;
+
+    function extractSpotifyEmbedUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return null;
+      const m = url.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode|show)\/([a-zA-Z0-9]+)/);
+      if (m) {
+        return `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`;
+      }
+      return null;
+    }
+
+    function toggleSpotifyWidget() {
+      const w = document.getElementById('spotifyFloatingWidget');
+      if (!w) return;
+      if (!SPOTIFY_OPEN) {
+        SPOTIFY_OPEN = true;
+        SPOTIFY_MINIMIZED = false;
+        w.classList.remove('hidden');
+        document.getElementById('spotifyBodyWrap').classList.remove('h-0', 'overflow-hidden', 'opacity-0');
+        const iframe = document.getElementById('spotifyIframe');
+        if (!iframe.src || iframe.src === 'about:blank') {
+          iframe.src = localStorage.getItem(SPOTIFY_STORAGE_KEY) || DEFAULT_SPOTIFY_EMBED;
+        }
+      } else {
+        SPOTIFY_OPEN = false;
+        w.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function minimizeSpotifyWidget() {
+      const wrap = document.getElementById('spotifyBodyWrap');
+      if (!wrap) return;
+      SPOTIFY_MINIMIZED = !SPOTIFY_MINIMIZED;
+      if (SPOTIFY_MINIMIZED) {
+        wrap.classList.add('h-0', 'overflow-hidden', 'opacity-0');
+      } else {
+        wrap.classList.remove('h-0', 'overflow-hidden', 'opacity-0');
+      }
+    }
+
+    function selectSpotifyPreset(embedUrl) {
+      const iframe = document.getElementById('spotifyIframe');
+      if (iframe) iframe.src = embedUrl;
+      localStorage.setItem(SPOTIFY_STORAGE_KEY, embedUrl);
+      showToast('Playlist do Spotify carregada!');
+    }
+
+    function loadSpotifyCustomUrl() {
+      const inp = document.getElementById('spotifyCustomInput');
+      const embed = extractSpotifyEmbedUrl(inp ? inp.value : '');
+      if (!embed) {
+        showToast('Cole um link válido do open.spotify.com (faixa, álbum ou playlist).');
+        return;
+      }
+      selectSpotifyPreset(embed);
+      inp.value = '';
+    }
   </script>
+
+  <!-- MINI-PLAYER SPOTIFY FLUTUANTE -->
+  <div id="spotifyFloatingWidget" class="hidden fixed bottom-4 right-4 z-[9000] w-80 sm:w-96 bg-slate-950 text-white rounded-2xl shadow-2xl border border-emerald-500/30 overflow-hidden">
+    <div class="px-3.5 py-2.5 bg-gradient-to-r from-[#121212] to-[#1a2e22] flex items-center justify-between border-b border-white/10">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-full bg-[#1DB954] text-slate-950 flex items-center justify-center"><i data-lucide="music" class="w-3.5 h-3.5"></i></span>
+        <span class="text-xs font-extrabold tracking-tight">Spotify • Foco Ateky</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="minimizeSpotifyWidget()" class="p-1 rounded-lg hover:bg-white/10 text-slate-300" title="Minimizar / Expandir"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+        <button onclick="toggleSpotifyWidget()" class="p-1 rounded-lg hover:bg-white/10 text-slate-300" title="Fechar"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </div>
+    <div id="spotifyBodyWrap" class="transition-all duration-200">
+      <div class="px-3 pt-2.5 pb-2 space-y-2 bg-[#121212]">
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DX8Uebhn9wzrS?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Chill Lofi</button>
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DWZeKCadgRdKQ?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Deep Focus</button>
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DX4WYpdgoIcn6?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Chill Hits</button>
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DX0SM0LYsmbMT?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Jazz Vibes</button>
+        </div>
+        <div class="flex gap-1.5">
+          <input id="spotifyCustomInput" type="text" placeholder="Cole link do Spotify (playlist/música)..." class="flex-1 bg-black/60 border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-white placeholder-slate-400 focus:outline-none focus:border-[#1DB954]">
+          <button onclick="loadSpotifyCustomUrl()" class="px-2.5 py-1 rounded-lg bg-[#1DB954] hover:bg-[#1ed760] text-slate-950 text-[11px] font-extrabold">Abrir</button>
+        </div>
+      </div>
+      <iframe id="spotifyIframe" style="border-radius:0" src="about:blank" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+  </div>
 </body>
 </html>
 '''
