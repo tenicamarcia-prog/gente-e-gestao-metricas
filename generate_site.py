@@ -2609,7 +2609,7 @@ create policy "Allow all app_state" on public.app_state
               <span class="text-[11px] font-black shrink-0">${s.avgPct.toFixed(1)}% &bull; ${s.totalPts} pts</span>
             </div>
             <div class="flex items-baseline justify-between gap-2">
-              <div class="text-sm font-black truncate">${s.code}. ${s.name}</div>
+              <div class="text-sm font-black truncate">${s.name}</div>
               <div class="text-[10px] font-bold opacity-80 shrink-0">${s.leader}</div>
             </div>
           </div>
