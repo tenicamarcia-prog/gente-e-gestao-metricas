@@ -2591,15 +2591,14 @@ create policy "Allow all app_state" on public.app_state
       const medalColors = ['from-amber-400 to-yellow-500 text-amber-950 winner-glow', 'from-slate-300 to-slate-400 text-slate-900', 'from-orange-300 to-amber-500 text-orange-950'];
 
       document.getElementById('highlightsPodium').innerHTML = top3.map((s, i) => `
-        <div class="rounded-2xl p-5 bg-gradient-to-br ${medalColors[i]} shadow-lg flex flex-col justify-between">
-          <div class="text-xs font-black uppercase tracking-wider opacity-80">${medals[i]}</div>
-          <div class="my-3">
-            <div class="text-2xl font-black">${s.code}. ${s.name}</div>
-            <div class="text-xs font-bold opacity-85 mt-0.5">Líder: ${s.leader}</div>
+        <div class="rounded-xl px-4 py-3 bg-gradient-to-br ${medalColors[i]} shadow-md flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase tracking-wider opacity-80">${medals[i]}</span>
+            <span class="text-[11px] font-black">${s.avgPct.toFixed(1)}% &bull; ${s.totalPts} pts</span>
           </div>
-          <div class="flex items-center justify-between pt-3 border-t border-black/10 text-xs font-extrabold">
-            <span>Atingimento: ${s.avgPct.toFixed(1)}%</span>
-            <span>${s.totalPts} pts</span>
+          <div class="flex items-baseline justify-between gap-2">
+            <div class="text-base font-black truncate">${s.code}. ${s.name}</div>
+            <div class="text-[10px] font-bold opacity-80 shrink-0">${s.leader}</div>
           </div>
         </div>
       `).join('');
