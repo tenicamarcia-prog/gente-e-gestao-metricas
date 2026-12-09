@@ -64,6 +64,23 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(-1.2deg); }
+    }
+    @keyframes mascotShadow {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50% { transform: scale(0.84); opacity: 0.28; }
+    }
+    .mascot-float {
+      animation: mascotFloat 3.6s ease-in-out infinite;
+      filter: drop-shadow(0 10px 16px rgba(15, 23, 42, 0.12));
+    }
+    .mascot-ground-shadow {
+      animation: mascotShadow 3.6s ease-in-out infinite;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     #netflixProfileScreen {
       background-color: #000000;
       position: fixed;
@@ -364,25 +381,39 @@
     <!-- TOP NAVBAR (CLEAN WHITE LAYOUT) -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <!-- Left: Logo + Main Nav Tabs -->
-        <div class="flex items-center gap-2.5 lg:gap-3 overflow-x-auto no-scrollbar min-w-0">
-          <div class="flex items-center gap-2 shrink-0">
-            <img src="data:image/png;base64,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" alt="Ateky" class="h-4 w-auto object-contain opacity-90">
+        <!-- Left: Monogram Logo A + Main Nav Tabs -->
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="flex items-center shrink-0 mr-1" title="Ateky • Gente e Gestão">
+            <svg class="w-8 h-8 shrink-0 drop-shadow-sm" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ateky">
+              <defs>
+                <linearGradient id="atekyBg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B1324"/>
+                  <stop offset="100%" stop-color="#1E293B"/>
+                </linearGradient>
+                <linearGradient id="atekyAccent" x1="8" y1="27" x2="28" y2="27" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#E11D48"/>
+                  <stop offset="100%" stop-color="#38BDF8"/>
+                </linearGradient>
+              </defs>
+              <rect width="36" height="36" rx="10" fill="url(#atekyBg)"/>
+              <path d="M18 7.5L9.2 26.5H13.4L15.1 22.4H20.9L22.6 26.5H26.8L18 7.5ZM16.4 19.1L18 14.8L19.6 19.1H16.4Z" fill="#FFFFFF"/>
+              <rect x="9" y="28.2" width="18" height="2.2" rx="1.1" fill="url(#atekyAccent)"/>
+            </svg>
           </div>
-          <nav class="flex items-center gap-0.5 lg:gap-1">
-            <button onclick="switchMainTab('dashboard')" id="mtab-dashboard" class="mtab px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5">
+          <nav class="flex items-center gap-1 flex-wrap sm:flex-nowrap">
+            <button onclick="switchMainTab('dashboard')" id="mtab-dashboard" class="mtab px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap flex items-center gap-1">
               <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
             </button>
-            <button onclick="switchMainTab('reguas')" id="mtab-reguas" class="mtab px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5">
-              <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Réguas (4 TRI)
+            <button onclick="switchMainTab('reguas')" id="mtab-reguas" class="mtab px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap flex items-center gap-1">
+              <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Réguas
             </button>
-            <button onclick="switchMainTab('historico')" id="mtab-historico" class="mtab px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5">
+            <button onclick="switchMainTab('historico')" id="mtab-historico" class="mtab px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap flex items-center gap-1">
               <i data-lucide="award" class="w-3.5 h-3.5"></i> Histórico
             </button>
-            <button onclick="switchMainTab('grade')" id="mtab-grade" class="mtab px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5">
+            <button onclick="switchMainTab('grade')" id="mtab-grade" class="mtab px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap flex items-center gap-1">
               <i data-lucide="table" class="w-3.5 h-3.5"></i> Grade
             </button>
-            <button onclick="switchMainTab('links')" id="mtab-links" class="mtab px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5">
+            <button onclick="switchMainTab('links')" id="mtab-links" class="mtab px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition whitespace-nowrap flex items-center gap-1">
               <i data-lucide="link" class="w-3.5 h-3.5"></i> Links &amp; Atas
             </button>
           </nav>
@@ -390,21 +421,21 @@
 
         <!-- Right: Action Pills & Profile -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="spotifyNavBtn" onclick="toggleSpotifyWidget()" class="hidden sm:flex px-2.5 py-1.5 rounded-xl bg-[#1DB954]/10 hover:bg-[#1DB954]/20 border border-[#1DB954]/30 text-[#15803d] text-xs font-bold items-center gap-1.5 transition" title="Player Spotify">
-            <svg class="w-3.5 h-3.5 fill-[#1DB954]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
-            <span class="hidden xl:inline">Spotify</span>
+          <button id="spotifyNavBtn" onclick="toggleSpotifyWidget()" class="hidden sm:flex px-2 py-1.5 rounded-xl bg-[#1DB954]/10 hover:bg-[#1DB954]/20 border border-[#1DB954]/30 text-[#15803d] text-[11px] font-bold items-center gap-1 transition" title="Player Spotify">
+            <svg class="w-3.5 h-3.5 fill-[#1DB954] shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+            <span class="hidden 2xl:inline">Spotify</span>
           </button>
-          <button id="supabaseStatusBtn" onclick="openSupabaseModal()" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold items-center gap-1.5 transition" title="Sincronização Supabase">
-            <i data-lucide="cloud" class="w-3.5 h-3.5"></i> <span id="supabaseStatusLabel" class="hidden lg:inline">Nuvem</span>
+          <button id="supabaseStatusBtn" onclick="openSupabaseModal()" class="hidden sm:flex px-2 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-bold items-center gap-1 transition whitespace-nowrap" title="Sincronização Supabase">
+            <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0"></i> <span id="supabaseStatusLabel" class="hidden lg:inline">Nuvem</span>
           </button>
-          <button onclick="openMathModal()" class="hidden md:flex px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold items-center gap-1.5 transition">
-            <i data-lucide="calculator" class="w-3.5 h-3.5 text-sky-600"></i> Fórmulas
+          <button onclick="openMathModal()" class="hidden md:flex px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold items-center gap-1 transition whitespace-nowrap">
+            <i data-lucide="calculator" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i> Fórmulas
           </button>
-          <button onclick="openVersionModal()" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold items-center gap-1.5 transition" title="Versões & Histórico">
-            <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-600"></i> <span class="hidden lg:inline">Versões</span>
+          <button onclick="openVersionModal()" class="hidden sm:flex px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold items-center gap-1 transition whitespace-nowrap" title="Versões & Histórico">
+            <i data-lucide="history" class="w-3.5 h-3.5 text-indigo-600 shrink-0"></i> <span class="hidden xl:inline">Versões</span>
           </button>
-          <button onclick="openPresentationModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold shadow-md shadow-purple-500/20 flex items-center gap-1.5 transition">
-            <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Apresentar
+          <button onclick="openPresentationModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-[11px] font-bold shadow-md shadow-purple-500/20 flex items-center gap-1 transition whitespace-nowrap">
+            <i data-lucide="play" class="w-3.5 h-3.5 fill-current shrink-0"></i> Apresentar
           </button>
 
           <div class="relative pl-2 border-l border-slate-200 flex items-center gap-2 cursor-pointer" onclick="toggleProfileMenu()">
@@ -1380,8 +1411,8 @@ create policy "Allow all app_state" on public.app_state
       if (lbl) lbl.textContent = text;
       if (btn) {
         btn.className = ok
-          ? 'hidden sm:flex px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold items-center gap-1.5 transition'
-          : 'hidden sm:flex px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-xs font-bold items-center gap-1.5 transition';
+          ? 'hidden sm:flex px-2 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-bold items-center gap-1 transition whitespace-nowrap'
+          : 'hidden sm:flex px-2 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-[11px] font-bold items-center gap-1 transition whitespace-nowrap';
       }
     }
 
@@ -2023,9 +2054,9 @@ create policy "Allow all app_state" on public.app_state
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabId);
         const btn = document.getElementById(`mtab-${t}`);
         if (t === tabId) {
-          btn.className = 'mtab px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1.5';
+          btn.className = 'mtab px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-white shadow-sm transition whitespace-nowrap flex items-center gap-1';
         } else {
-          btn.className = 'mtab px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition whitespace-nowrap flex items-center gap-1.5';
+          btn.className = 'mtab px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition whitespace-nowrap flex items-center gap-1';
         }
       });
       renderCurrentTab();
