@@ -522,13 +522,15 @@ html_template = r'''<!DOCTYPE html>
         <!-- BARRA DE CONTROLES ESTILO PÍLULA -->
         <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500 ml-2"></i>
-              <span class="text-[11px] font-bold text-slate-500 px-1">Trimestre:</span>
-              <button onclick="switchQuarter('T1')" id="qbtn-T1" class="qbtn px-2.5 py-1 rounded-lg text-xs font-bold transition">1º TRI</button>
-              <button onclick="switchQuarter('T2')" id="qbtn-T2" class="qbtn px-2.5 py-1 rounded-lg text-xs font-bold transition">2º TRI</button>
-              <button onclick="switchQuarter('T3')" id="qbtn-T3" class="qbtn px-2.5 py-1 rounded-lg text-xs font-bold transition">3º TRI</button>
-              <button onclick="switchQuarter('T4')" id="qbtn-T4" class="qbtn px-2.5 py-1 rounded-lg text-xs font-bold transition">4º TRI</button>
+            <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-xl border border-slate-200">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i>
+              <span class="text-[11px] font-bold text-slate-500">Trimestre:</span>
+              <select id="quarterFilterSelect" onchange="switchQuarter(this.value)" class="bg-transparent text-xs font-extrabold text-slate-900 focus:outline-none cursor-pointer">
+                <option value="T1">1º TRI (Jan–Mar)</option>
+                <option value="T2">2º TRI (Abr–Jun)</option>
+                <option value="T3">3º TRI (Jul–Set)</option>
+                <option value="T4">4º TRI (Out–Dez)</option>
+              </select>
             </div>
             <div class="flex items-center gap-1.5 bg-sky-50 px-3 py-1 rounded-xl border border-sky-200">
               <span class="text-[11px] font-extrabold text-sky-700">Ciclo (Mês):</span>
@@ -2036,13 +2038,8 @@ create policy "Allow all app_state" on public.app_state
     }
 
     function updateQuarterButtonsUI() {
-      document.querySelectorAll('.qbtn').forEach(btn => {
-        btn.className = 'qbtn px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-      });
-      const activeBtn = document.getElementById(`qbtn-${ACTIVE_QUARTER}`);
-      if (activeBtn) {
-        activeBtn.className = 'qbtn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-sky-700 shadow-sm';
-      }
+      const qSel = document.getElementById('quarterFilterSelect');
+      if (qSel) qSel.value = ACTIVE_QUARTER;
     }
 
     function switchQuarter(qId) {
