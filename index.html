@@ -670,10 +670,33 @@
             </div>
           </div>
 
-          <!-- Gráfico Visual Comparativo -->
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 mb-6">
-            <h3 class="text-sm font-extrabold text-slate-800 mb-4">Desempenho Comparativo entre Setores (% Atingimento Médio • <span id="histChartQLabel"></span>)</h3>
-            <div id="highlightsChartBars" class="space-y-3"></div>
+          <!-- Gráfico Visual Comparativo (Tabela Ranking Executiva) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 mb-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Desempenho Comparativo entre Setores</h3>
+                <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500 font-medium">
+                  <span>% Atingimento Médio &bull; <span id="histChartQLabel"></span></span>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600 inline-flex items-center gap-1"><i data-lucide="layers" class="w-3 h-3"></i> 9 Setores &bull; Ordenado por % Atingimento</span>
+                </div>
+              </div>
+              <div id="histTopPerfBadge" class="px-3 py-1.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs font-bold text-slate-800 inline-flex items-center gap-1.5">
+                <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-600"></i> Top Performance: <span id="histTopPerfLabel" class="font-black"></span>
+              </div>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 bg-slate-50">
+                    <th class="py-2.5 px-3 w-72">Rank / Setor &amp; Líder</th>
+                    <th class="py-2.5 px-3">Progresso (% Atingimento)</th>
+                    <th class="py-2.5 px-3 text-right w-32">% Atingimento</th>
+                    <th class="py-2.5 px-3 text-right w-28">Pontuação</th>
+                  </tr>
+                </thead>
+                <tbody id="highlightsChartBars" class="divide-y divide-slate-100 text-xs bg-white"></tbody>
+              </table>
+            </div>
           </div>
 
           <!-- Tabela Comparativa dos 4 Trimestres -->
@@ -2651,17 +2674,47 @@ create policy "Allow all app_state" on public.app_state
         </div>
       `).join('');
 
-      document.getElementById('highlightsChartBars').innerHTML = summaries.map(s => `
-        <div>
-          <div class="flex justify-between text-xs font-bold mb-1">
-            <span>${s.code}. ${s.name} <span class="text-slate-400 font-normal">(${s.leader})</span></span>
-            <span class="${s.avgPct>=100?'text-emerald-600':'text-slate-800'}">${s.avgPct.toFixed(1)}% &bull; ${s.totalPts} pts</span>
-          </div>
-          <div class="w-full h-3 bg-white border border-slate-200 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500 ${s.avgPct>=100?'bg-emerald-500':s.avgPct>=80?'bg-sky-500':'bg-rose-500'}" style="width:${Math.min(s.avgPct, 100)}%"></div>
-          </div>
-        </div>
-      `).join('');
+      const topLabelEl = document.getElementById('histTopPerfLabel');
+      if (topLabelEl) topLabelEl.textContent = top3[0] ? top3[0].name : '—';
+      const maxPct = Math.max(100, ...(summaries.map(x => x.avgPct || 0)));
+      document.getElementById('highlightsChartBars').innerHTML = summaries.map((s, idx) => {
+        const rank = idx + 1;
+        const rankBadge = rank === 1
+          ? '<span class="w-6 h-6 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[10px] font-black inline-flex items-center justify-center shrink-0">#1</span>'
+          : rank === 2
+            ? '<span class="w-6 h-6 rounded-full bg-slate-200 border border-slate-300 text-slate-700 text-[10px] font-black inline-flex items-center justify-center shrink-0">#2</span>'
+            : rank === 3
+              ? '<span class="w-6 h-6 rounded-full bg-orange-100 border border-orange-300 text-orange-800 text-[10px] font-black inline-flex items-center justify-center shrink-0">#3</span>'
+              : `<span class="w-6 text-center text-[11px] font-bold text-slate-400 shrink-0">#${rank}</span>`;
+        const barW = Math.min(100, Math.max(4, ((s.avgPct || 0) / maxPct) * 96));
+        const barColor = s.avgPct >= 100 ? 'bg-emerald-500' : s.avgPct >= 80 ? 'bg-sky-500' : 'bg-rose-500';
+        const ptsFmt = Number(s.totalPts || 0).toLocaleString('pt-BR');
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2.5">
+                ${rankBadge}
+                <div class="min-w-0">
+                  <div class="font-extrabold text-slate-900 text-xs truncate">${s.code}. ${s.name}</div>
+                  <div class="text-[10px] text-slate-500 truncate">${s.leader}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${barColor}" style="width:${barW.toFixed(1)}%"></div>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <div class="font-black text-slate-900 text-xs">${s.avgPct.toFixed(1)}%</div>
+              ${rank === 1 && s.avgPct >= 100 ? '<span class="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-bold">✓ Meta Superada</span>' : ''}
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-extrabold text-slate-700 whitespace-nowrap">${ptsFmt} pts</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
 
       document.getElementById('highlightsComparisonTbody').innerHTML = STATE.sectors.map(sec => {
         const t1 = calcSectorQuarterSummary(sec, 'T1');
