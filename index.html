@@ -2552,21 +2552,23 @@ create policy "Allow all app_state" on public.app_state
       const closed = STATE.closedCycles || {};
 
       chart.innerHTML = allMonths.map(m => {
-        const snap = closed[m];
+        const snap = closed[m] || computeCycleSnapshot(m);
+        const hasAny = snap && (snap.sectors || []).some(s => s.evalCount > 0);
         let val = null;
-        if (snap) {
+        if (hasAny) {
           if (secFilter === 'ALL') val = snap.avgPct;
           else {
             const st = (snap.sectors || []).find(s => s.id === secFilter);
             val = (st && st.evalCount > 0) ? st.avgPct : null;
           }
         }
-        const hPct = val !== null ? Math.max(8, Math.min(val, 140) / 1.4) : 4;
+        const hPx = val !== null ? Math.max(12, Math.round((Math.min(val, 140) / 140) * 116)) : 4;
         const barColor = val === null ? 'bg-white/10' : val >= 100 ? 'bg-emerald-400' : val >= 80 ? 'bg-sky-400' : 'bg-rose-400';
+        const isSaved = !!closed[m];
         return `
-          <div onclick="switchMonthFilter('${m}')" class="cursor-pointer flex flex-col items-center justify-end h-full group" title="${MONTH_FULL_NAMES[m]}: ${val !== null ? val.toFixed(1) + '%' : 'Não guardado'}">
+          <div onclick="switchMonthFilter('${m}')" class="cursor-pointer flex flex-col items-center justify-end h-full group" title="${MONTH_FULL_NAMES[m]}: ${val !== null ? val.toFixed(1) + '% (' + (isSaved ? 'Guardado' : 'Ao vivo') + ')' : 'Sem dados'}">
             <div class="text-[10px] font-extrabold mb-1 ${val !== null ? 'text-white' : 'text-slate-500'}">${val !== null ? val.toFixed(0)+'%' : '—'}</div>
-            <div class="w-full max-w-[34px] rounded-t-lg transition-all duration-300 ${barColor} group-hover:opacity-85" style="height: ${hPct}%"></div>
+            <div class="w-full max-w-[34px] rounded-t-lg transition-all duration-300 ${barColor} group-hover:opacity-85" style="height: ${hPx}px"></div>
             <div class="text-[10px] font-bold mt-1.5 ${ACTIVE_MONTH===m ? 'text-amber-300 underline' : 'text-slate-300'}">${m}</div>
           </div>
         `;
@@ -2574,8 +2576,13 @@ create policy "Allow all app_state" on public.app_state
 
       badges.innerHTML = allMonths.map(m => {
         const snap = closed[m];
-        return snap
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">${m}: Guardado (${snap.avgPct.toFixed(0)}%)</span>`
+        if (snap) {
+          return `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">${m}: Guardado (${snap.avgPct.toFixed(0)}%)</span>`;
+        }
+        const live = computeCycleSnapshot(m);
+        const hasLive = live && (live.sectors || []).some(s => s.evalCount > 0);
+        return hasLive
+          ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">${m}: Ao vivo (${live.avgPct.toFixed(0)}%)</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">${m}: Aberto</span>`;
       }).join('');
     }
