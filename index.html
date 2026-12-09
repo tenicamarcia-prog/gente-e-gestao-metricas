@@ -554,7 +554,7 @@
             <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Setores Ateky 2026 • Painéis em Blocos</span>
             <span id="activeQuarterBadge" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100"></span>
           </div>
-          <div id="sectorTabsBar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+          <div id="sectorTabsBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
         </div>
 
         <!-- PAINEL DO SETOR SELECIONADO OU VISÃO GERAL -->
@@ -2139,47 +2139,30 @@ create policy "Allow all app_state" on public.app_state
         </div>
       `;
 
-      // Bento Grid dos Setores (Painéis em Blocos)
+      // Bento Grid Compacto dos Setores (Painéis em Blocos)
       const tabsBar = document.getElementById('sectorTabsBar');
       const overviewActive = ACTIVE_SECTOR_TAB === 'overview';
       let tabsHtml = `
-        <button onclick="selectSectorTab('overview', true)" class="text-left p-3.5 rounded-2xl transition flex flex-col justify-between gap-2 border ${overviewActive ? 'bg-slate-900 text-white border-slate-900 shadow-lg ring-2 ring-sky-400/50' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300 hover:shadow-md'}">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-7 h-7 rounded-xl ${overviewActive ? 'bg-sky-500/20 text-sky-300' : 'bg-sky-50 text-sky-600'} flex items-center justify-center"><i data-lucide="globe" class="w-4 h-4"></i></span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${overviewActive ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-600'}">VISÃO GERAL</span>
+        <button onclick="selectSectorTab('overview', true)" class="text-left px-3 py-2 rounded-xl transition flex items-center justify-between gap-2 border ${overviewActive ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-sky-400/50' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300 hover:shadow-sm'}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg ${overviewActive ? 'bg-sky-500/20 text-sky-300' : 'bg-sky-50 text-sky-600'} flex items-center justify-center shrink-0"><i data-lucide="globe" class="w-3.5 h-3.5"></i></span>
+            <span class="text-[11px] font-black truncate">Metas Estratégicas</span>
           </div>
-          <div>
-            <div class="text-xs font-black leading-snug">Metas Estratégicas (${QUARTERS[ACTIVE_QUARTER].short})</div>
-            <div class="text-[10px] mt-0.5 ${overviewActive ? 'text-slate-300' : 'text-slate-500'}">Resumo consolidado Ateky</div>
-          </div>
-          <div class="flex items-baseline justify-between pt-1 border-t ${overviewActive ? 'border-white/10' : 'border-slate-100'}">
-            <span class="text-lg font-black ${overviewActive ? 'text-sky-300' : 'text-sky-700'}">${overallPct.toFixed(1)}%</span>
-            <span class="text-[10px] font-bold ${overviewActive ? 'text-slate-300' : 'text-slate-400'}">${totalDelivered}/${totalEval} metas</span>
-          </div>
+          <span class="text-xs font-black shrink-0 ${overviewActive ? 'text-sky-300' : 'text-sky-700'}">${overallPct.toFixed(1)}%</span>
         </button>
       `;
       STATE.sectors.forEach(sec => {
         const isAct = ACTIVE_SECTOR_TAB === sec.id;
-        const sum = summaries.find(x => x.sectorId === sec.id) || { avgPct: 0, deliveredCount: 0, evalCount: 0, totalPts: 0 };
+        const sum = summaries.find(x => x.sectorId === sec.id) || { avgPct: 0 };
         const pct = sum.avgPct || 0;
-        const barColor = pct >= 100 ? 'bg-emerald-500' : pct >= 80 ? 'bg-sky-500' : 'bg-rose-500';
         const pctColor = isAct ? (pct >= 100 ? 'text-emerald-300' : pct >= 80 ? 'text-sky-300' : 'text-rose-300') : (pct >= 100 ? 'text-emerald-600' : pct >= 80 ? 'text-sky-600' : 'text-rose-600');
         tabsHtml += `
-          <button onclick="selectSectorTab('${sec.id}', true)" class="text-left p-3.5 rounded-2xl transition flex flex-col justify-between gap-2 border ${isAct ? 'bg-slate-900 text-white border-slate-900 shadow-lg ring-2 ring-sky-400/50' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300 hover:shadow-md'}">
-            <div class="flex items-center justify-between gap-1.5">
+          <button onclick="selectSectorTab('${sec.id}', true)" class="text-left px-3 py-2 rounded-xl transition flex items-center justify-between gap-2 border ${isAct ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-sky-400/50' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300 hover:shadow-sm'}">
+            <div class="flex items-center gap-1.5 min-w-0">
               <span class="text-[11px] font-black truncate">${sec.code}. ${sec.name}</span>
-              ${sec.owner ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[9px] font-black shrink-0">DONO</span>' : ''}
+              ${sec.owner ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black shrink-0">DONO</span>' : ''}
             </div>
-            <div class="text-[10px] truncate ${isAct ? 'text-slate-300' : 'text-slate-500'}">${sec.leader}</div>
-            <div class="space-y-1.5">
-              <div class="flex items-baseline justify-between">
-                <span class="text-base font-black ${pctColor}">${pct.toFixed(1)}%</span>
-                <span class="text-[10px] font-bold ${isAct ? 'text-slate-300' : 'text-slate-400'}">${sum.deliveredCount}/${sum.evalCount} &bull; ${sum.totalPts} pts</span>
-              </div>
-              <div class="w-full h-1.5 rounded-full overflow-hidden ${isAct ? 'bg-white/15' : 'bg-slate-100'}">
-                <div class="h-full rounded-full ${barColor}" style="width: ${Math.min(pct, 100)}%"></div>
-              </div>
-            </div>
+            <span class="text-xs font-black shrink-0 ${pctColor}">${pct.toFixed(1)}%</span>
           </button>
         `;
       });
