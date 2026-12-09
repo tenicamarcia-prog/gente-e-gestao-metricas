@@ -1339,9 +1339,16 @@ create policy "Allow all app_state" on public.app_state
     }
 
     const SUPABASE_URL = 'https://ethhcvgqhsvzzmvpnati.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_TWT2dRm8IHucyBMZtFHtog_m8IBydFx';
     const SUPABASE_KEY_STORAGE = 'ateky_supabase_anon_key';
-    let SUPABASE_ANON_KEY = localStorage.getItem(SUPABASE_KEY_STORAGE) || '';
+    let SUPABASE_ANON_KEY = localStorage.getItem(SUPABASE_KEY_STORAGE) || DEFAULT_SUPABASE_KEY;
     let SUPABASE_SYNC_TIMER = null;
+
+    function supabaseHeaders(extra = {}) {
+      const h = { 'apikey': SUPABASE_ANON_KEY, ...extra };
+      if (SUPABASE_ANON_KEY.startsWith('eyJ')) h['Authorization'] = `Bearer ${SUPABASE_ANON_KEY}`;
+      return h;
+    }
 
     function updateSupabaseBadge(text, ok = true) {
       const lbl = document.getElementById('supabaseStatusLabel');
@@ -1363,12 +1370,10 @@ create policy "Allow all app_state" on public.app_state
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/app_state?on_conflict=id`, {
           method: 'POST',
-          headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          headers: supabaseHeaders({
             'Content-Type': 'application/json',
             'Prefer': 'resolution=merge-duplicates,return=minimal'
-          },
+          }),
           body: JSON.stringify({
             id: 'main',
             payload: STATE,
@@ -1393,10 +1398,7 @@ create policy "Allow all app_state" on public.app_state
       }
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/app_state?id=eq.main&select=payload`, {
-          headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-          }
+          headers: supabaseHeaders()
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rows = await res.json();
