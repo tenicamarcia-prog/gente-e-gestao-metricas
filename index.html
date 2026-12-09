@@ -633,8 +633,9 @@
               <div>
                 <h3 class="text-sm font-extrabold flex items-center gap-2">
                   <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-400"></i> Ciclos Mensais Guardados no Ano (JAN – DEZ 2026)
+                  <span class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-slate-300">2026</span>
                 </h3>
-                <p class="text-[11px] text-slate-300 mt-0.5">Guarde cada ciclo mensal fechado para acompanhar a evolução anual da Ateky e dos setores em gráfico.</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Acompanhe a evolução anual consolidada da Ateky e de seus setores em gráfico.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="annualChartSectorSelect" onchange="renderAnnualCyclesChart()" class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-white">
@@ -648,8 +649,25 @@
                 </button>
               </div>
             </div>
-            <div id="annualCyclesChart" class="grid grid-cols-6 sm:grid-cols-12 gap-2 pt-2 items-end h-44"></div>
-            <div id="closedCyclesBadges" class="flex flex-wrap gap-1.5 pt-2 border-t border-white/10 text-[10px]"></div>
+            <div class="relative flex gap-3 pt-2">
+              <div class="hidden sm:flex flex-col justify-between text-[10px] font-semibold text-slate-400 pb-6 select-none w-8 text-right shrink-0">
+                <span>140%</span><span>120%</span><span>100%</span><span>80%</span><span>0%</span>
+              </div>
+              <div class="relative flex-1">
+                <div class="pointer-events-none absolute inset-x-0 top-1 bottom-6 flex flex-col justify-between">
+                  <div class="border-b border-white/5 w-full"></div>
+                  <div class="border-b border-white/5 w-full"></div>
+                  <div class="border-b border-white/10 w-full"></div>
+                  <div class="border-b border-white/5 w-full"></div>
+                  <div class="border-b border-white/10 w-full"></div>
+                </div>
+                <div id="annualCyclesChart" class="relative z-10 grid grid-cols-6 sm:grid-cols-12 gap-2 items-end h-44"></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-white/10 text-[10px]">
+              <div id="closedCyclesBadges" class="flex flex-wrap gap-1.5"></div>
+              <div id="annualCyclesSummary" class="text-slate-300 font-semibold whitespace-nowrap"></div>
+            </div>
           </div>
 
           <!-- Gráfico Visual Comparativo -->
@@ -2551,6 +2569,7 @@ create policy "Allow all app_state" on public.app_state
       const secFilter = document.getElementById('annualChartSectorSelect')?.value || 'ALL';
       const closed = STATE.closedCycles || {};
 
+      const monthVals = [];
       chart.innerHTML = allMonths.map(m => {
         const snap = closed[m] || computeCycleSnapshot(m);
         const hasAny = snap && (snap.sectors || []).some(s => s.evalCount > 0);
@@ -2562,29 +2581,47 @@ create policy "Allow all app_state" on public.app_state
             val = (st && st.evalCount > 0) ? st.avgPct : null;
           }
         }
-        const hPx = val !== null ? Math.max(12, Math.round((Math.min(val, 140) / 140) * 116)) : 4;
-        const barColor = val === null ? 'bg-white/10' : val >= 100 ? 'bg-emerald-400' : val >= 80 ? 'bg-sky-400' : 'bg-rose-400';
+        if (val !== null) monthVals.push({ m, val });
+        const hPx = val !== null ? Math.max(14, Math.round((Math.min(val, 140) / 140) * 136)) : 4;
+        const isActive = ACTIVE_MONTH === m;
+        const barColor = val === null
+          ? 'bg-white/10'
+          : isActive
+            ? 'bg-gradient-to-t from-emerald-500/80 to-amber-400 border border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)]'
+            : val >= 100 ? 'bg-emerald-500' : val >= 80 ? 'bg-sky-500' : 'bg-rose-500';
         const isSaved = !!closed[m];
         return `
           <div onclick="switchMonthFilter('${m}')" class="cursor-pointer flex flex-col items-center justify-end h-full group" title="${MONTH_FULL_NAMES[m]}: ${val !== null ? val.toFixed(1) + '% (' + (isSaved ? 'Guardado' : 'Ao vivo') + ')' : 'Sem dados'}">
-            <div class="text-[10px] font-extrabold mb-1 ${val !== null ? 'text-white' : 'text-slate-500'}">${val !== null ? val.toFixed(0)+'%' : '—'}</div>
-            <div class="w-full max-w-[34px] rounded-t-lg transition-all duration-300 ${barColor} group-hover:opacity-85" style="height: ${hPx}px"></div>
-            <div class="text-[10px] font-bold mt-1.5 ${ACTIVE_MONTH===m ? 'text-amber-300 underline' : 'text-slate-300'}">${m}</div>
+            <div class="text-[11px] font-extrabold mb-1 ${isActive && val !== null ? 'text-amber-300' : val !== null ? 'text-white' : 'text-slate-500'}">${val !== null ? val.toFixed(0)+'%' : '—'}</div>
+            <div class="w-full max-w-[38px] rounded-t-lg transition-all duration-300 ${barColor} group-hover:opacity-90" style="height: ${hPx}px"></div>
+            <div class="text-[10px] font-bold mt-1.5 ${isActive ? 'text-amber-300' : 'text-slate-300'}">${m}</div>
           </div>
         `;
       }).join('');
 
       badges.innerHTML = allMonths.map(m => {
-        const snap = closed[m];
-        if (snap) {
-          return `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-bold">${m}: Guardado (${snap.avgPct.toFixed(0)}%)</span>`;
+        const entry = monthVals.find(x => x.m === m);
+        const isActive = ACTIVE_MONTH === m;
+        if (entry) {
+          const dotCls = isActive ? 'bg-amber-400' : 'bg-emerald-400';
+          const pillCls = isActive
+            ? 'bg-amber-500/15 text-amber-300 border-amber-400/40 font-bold'
+            : 'bg-white/5 text-slate-200 border-white/10 font-semibold';
+          return `<span onclick="switchMonthFilter('${m}')" class="cursor-pointer px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${pillCls}"><span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>${m}: ${entry.val.toFixed(0)}%</span>`;
         }
-        const live = computeCycleSnapshot(m);
-        const hasLive = live && (live.sectors || []).some(s => s.evalCount > 0);
-        return hasLive
-          ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">${m}: Ao vivo (${live.avgPct.toFixed(0)}%)</span>`
-          : `<span class="px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">${m}: Aberto</span>`;
+        return `<span class="px-2 py-0.5 rounded-full bg-white/5 text-slate-500 border border-white/10">${m}: —</span>`;
       }).join('');
+
+      const sumEl = document.getElementById('annualCyclesSummary');
+      if (sumEl) {
+        if (monthVals.length) {
+          const avgAll = monthVals.reduce((a, b) => a + b.val, 0) / monthVals.length;
+          const peak = [...monthVals].sort((a, b) => b.val - a.val)[0];
+          sumEl.innerHTML = `Média Anual: <strong class="text-white">${avgAll.toFixed(1)}%</strong> &nbsp;|&nbsp; Pico: <strong class="text-emerald-300">${peak.val.toFixed(0)}% (${peak.m})</strong>`;
+        } else {
+          sumEl.textContent = '';
+        }
+      }
     }
 
     function renderHighlightsView() {
