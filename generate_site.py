@@ -518,49 +518,57 @@ html_template = r'''<!DOCTYPE html>
         </div>
 
         <!-- BARRA DE CONTROLES ESTILO PÍLULA -->
-        <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1 rounded-xl border border-slate-200">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i>
-              <span class="text-[11px] font-bold text-slate-500">Trimestre:</span>
-              <select id="quarterFilterSelect" onchange="switchQuarter(this.value)" class="bg-transparent text-xs font-extrabold text-slate-900 focus:outline-none cursor-pointer">
-                <option value="T1">1º TRI (Jan–Mar)</option>
-                <option value="T2">2º TRI (Abr–Jun)</option>
-                <option value="T3">3º TRI (Jul–Set)</option>
-                <option value="T4">4º TRI (Out–Dez)</option>
-              </select>
+        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
+          <div class="text-xs font-extrabold text-slate-900">Setores Ateky 2026</div>
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i>
+                <select id="quarterFilterSelect" onchange="switchQuarter(this.value)" class="bg-transparent text-xs font-extrabold text-slate-800 focus:outline-none cursor-pointer">
+                  <option value="T1">1º TRI (Jan–Mar)</option>
+                  <option value="T2">2º TRI (Abr–Jun)</option>
+                  <option value="T3">3º TRI (Jul–Set)</option>
+                  <option value="T4">4º TRI (Out–Dez)</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span class="text-xs font-semibold text-slate-500">Ciclo:</span>
+                <select id="monthFilterSelect" onchange="switchMonthFilter(this.value)" class="bg-transparent text-xs font-extrabold text-slate-900 focus:outline-none cursor-pointer">
+                  <option value="JAN">Janeiro (JAN)</option>
+                </select>
+              </div>
             </div>
-            <div class="flex items-center gap-1.5 bg-sky-50 px-3 py-1 rounded-xl border border-sky-200">
-              <span class="text-[11px] font-extrabold text-sky-700">Ciclo (Mês):</span>
-              <select id="monthFilterSelect" onchange="switchMonthFilter(this.value)" class="bg-transparent text-xs font-extrabold text-slate-900 focus:outline-none cursor-pointer">
-                <option value="JAN">Janeiro (JAN)</option>
-              </select>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openLaunchMonthModal()" id="btnQuickLaunchMonth" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Lançar Mês
+              </button>
+              <button onclick="saveClosedCycle()" id="btnSaveCycle" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Fechar e guardar este ciclo mensal no gráfico anual">
+                <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i> Guardar Ciclo
+              </button>
+              <button onclick="switchMainTab('reguas')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-500"></i> Editar Réguas
+              </button>
+              <button onclick="switchMainTab('grade')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+                <i data-lucide="table" class="w-3.5 h-3.5 text-slate-500"></i> Abastecer em Grade
+              </button>
+              <button onclick="exportAuditCSV()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar Conferência
+              </button>
             </div>
-            <button onclick="saveClosedCycle()" id="btnSaveCycle" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Fechar e guardar este ciclo mensal no gráfico anual">
-              <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i> Guardar Ciclo
-            </button>
-            <button onclick="switchMainTab('reguas')" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
-              <i data-lucide="sliders" class="w-3.5 h-3.5 text-purple-600"></i> Editar Réguas
-            </button>
-            <button onclick="switchMainTab('grade')" class="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
-              <i data-lucide="table" class="w-3.5 h-3.5 text-sky-600"></i> Abastecer em Grade
-            </button>
-            <button onclick="exportAuditCSV()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar Conferência
-            </button>
           </div>
-          <button onclick="openLaunchMonthModal()" id="btnQuickLaunchMonth" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-bold shadow-md shadow-purple-500/20 flex items-center gap-1.5 transition">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> Lançar Mês
-          </button>
         </div>
 
-        <!-- 2 CARDS DE KPI PASTEL -->
+        <!-- 2 CARDS DE KPI EXECUTIVOS -->
         <div id="executiveKpiRow" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
         <!-- BENTO GRID DOS SETORES (PAINÉIS EM BLOCOS - MODO SCROLL) -->
         <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Setores Ateky 2026 • Painéis em Blocos</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-slate-800">Setores Ateky 2026 • Painéis em Blocos</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-600">9 Setores</span>
+            </div>
             <span id="activeQuarterBadge" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100"></span>
           </div>
           <div id="sectorTabsBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
@@ -2119,29 +2127,52 @@ create policy "Allow all app_state" on public.app_state
       const clientesAtivos = findStratVal('CLIENTES ATIVOS');
       const novasVendas = findStratVal('NOVAS VENDAS');
 
+      const deltaPct = overallPct - 100;
+      const deltaTxt = (deltaPct >= 0 ? '+' : '') + deltaPct.toFixed(1) + '%';
+      const topPtsFmt = topSector ? Number(topSector.totalPts).toLocaleString('pt-BR') : '0';
+      const topBarPct = topSector ? Math.min(topSector.avgPct, 100) : 0;
+
       document.getElementById('executiveKpiRow').innerHTML = `
-        <div class="app-card rounded-2xl p-5 bg-gradient-to-br from-white via-white to-sky-50/80">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">Média Trimestral</span>
-            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+        <div class="app-card rounded-2xl p-5 bg-white">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-slate-800">Média Trimestral</div>
+              <div class="text-[11px] text-slate-400 font-medium">Desempenho Geral do Período</div>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
           </div>
-          <div class="mt-2 flex items-baseline gap-1.5">
-            <span class="text-3xl font-black text-slate-900">${overallPct.toFixed(1)}%</span>
-            <span class="text-xs font-semibold text-slate-500">geral</span>
+          <div class="mt-3 flex items-center gap-3">
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-3xl font-black text-slate-900">${overallPct.toFixed(1)}%</span>
+              <span class="text-xs font-semibold text-slate-400">geral</span>
+            </div>
+            <svg class="w-16 h-5 text-slate-400" viewBox="0 0 64 20" fill="none">
+              <path d="M2 16 Q16 14 28 11 T58 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="58" cy="6" r="2.5" fill="currentColor"/>
+            </svg>
           </div>
-          <div class="mt-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[11px] font-bold">
-            <i data-lucide="check" class="w-3 h-3"></i> ${overallPct >= 100 ? 'Acima da Meta' : 'Em Acompanhamento'}
+          <div class="mt-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ${overallPct >= 100 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'} text-[11px] font-bold">
+            <i data-lucide="${overallPct >= 100 ? 'check' : 'clock'}" class="w-3 h-3"></i> ${overallPct >= 100 ? `Acima da Meta (${deltaTxt})` : `Em Acompanhamento (${deltaTxt})`}
           </div>
         </div>
 
-        <div class="app-card rounded-2xl p-5 bg-gradient-to-br from-white via-white to-amber-50/80">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-600">Setor Destaque (${QUARTERS[ACTIVE_QUARTER].short})</span>
-            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i data-lucide="trophy" class="w-4 h-4"></i></span>
+        <div class="app-card rounded-2xl p-5 bg-white">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-slate-800">Setor Destaque (${QUARTERS[ACTIVE_QUARTER].short})</div>
+              <div class="text-[11px] text-slate-400 font-medium">Melhor Performance do Trimestre</div>
+            </div>
+            <span class="w-8 h-8 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center"><i data-lucide="trophy" class="w-4 h-4"></i></span>
           </div>
-          <div class="mt-2 text-lg font-black text-slate-900 truncate">${topSector ? topSector.code + '. ' + topSector.name : '—'}</div>
-          <div class="mt-1 text-xs font-bold text-amber-700">${topSector ? topSector.avgPct.toFixed(1) + '% • ' + topSector.totalPts + ' pts' : ''}</div>
-          <div class="mt-2 text-[11px] text-slate-500 font-medium">Líder: ${topSector ? topSector.leader : '—'}</div>
+          <div class="mt-3 flex items-center gap-2">
+            <span class="text-lg font-black text-slate-900 truncate">${topSector ? topSector.code + '. ' + topSector.name : '—'}</span>
+            <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="award" class="w-3 h-3"></i></span>
+          </div>
+          <div class="mt-1.5 flex items-center gap-3">
+            <span class="text-xs font-extrabold text-amber-700 shrink-0">${topSector ? topSector.avgPct.toFixed(1) + '% • ' + topPtsFmt + ' pts' : ''}</span>
+            <div class="w-24 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-amber-400" style="width:${topBarPct}%"></div></div>
+          </div>
+          <div class="mt-2.5 text-[11px] text-slate-500 font-medium">Líder: ${topSector ? topSector.leader : '—'}</div>
         </div>
       `;
 
@@ -2149,26 +2180,37 @@ create policy "Allow all app_state" on public.app_state
       const tabsBar = document.getElementById('sectorTabsBar');
       const overviewActive = ACTIVE_SECTOR_TAB === 'overview';
       let tabsHtml = `
-        <button onclick="selectSectorTab('overview', true)" class="text-left px-3 py-2 rounded-xl transition flex items-center justify-between gap-2 border ${overviewActive ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-sky-400/50' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300 hover:shadow-sm'}">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg ${overviewActive ? 'bg-sky-500/20 text-sky-300' : 'bg-sky-50 text-sky-600'} flex items-center justify-center shrink-0"><i data-lucide="globe" class="w-3.5 h-3.5"></i></span>
-            <span class="text-[11px] font-black truncate">Metas Estratégicas</span>
+        <button onclick="selectSectorTab('overview', true)" class="text-left px-3 py-2 rounded-xl transition flex flex-col justify-between gap-1.5 border ${overviewActive ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-sky-400/50' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300 hover:shadow-sm'}">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-5 h-5 rounded-md ${overviewActive ? 'bg-sky-500/20 text-sky-300' : 'bg-sky-50 text-sky-600'} flex items-center justify-center shrink-0"><i data-lucide="globe" class="w-3 h-3"></i></span>
+              <span class="text-[11px] font-black truncate">Metas Estratégicas</span>
+            </div>
+            <span class="text-[11px] font-black shrink-0 ${overviewActive ? 'text-sky-300' : 'text-sky-700'}">${overallPct.toFixed(1)}%</span>
           </div>
-          <span class="text-xs font-black shrink-0 ${overviewActive ? 'text-sky-300' : 'text-sky-700'}">${overallPct.toFixed(1)}%</span>
+          <div class="w-full h-1 rounded-full overflow-hidden ${overviewActive ? 'bg-white/15' : 'bg-slate-100'}">
+            <div class="h-full rounded-full ${overallPct >= 100 ? 'bg-sky-400' : 'bg-sky-500'}" style="width: ${Math.min(overallPct, 100)}%"></div>
+          </div>
         </button>
       `;
       STATE.sectors.forEach(sec => {
         const isAct = ACTIVE_SECTOR_TAB === sec.id;
         const sum = summaries.find(x => x.sectorId === sec.id) || { avgPct: 0 };
         const pct = sum.avgPct || 0;
+        const barColor = pct >= 100 ? 'bg-emerald-500' : pct >= 80 ? 'bg-amber-400' : 'bg-rose-500';
         const pctColor = isAct ? (pct >= 100 ? 'text-emerald-300' : pct >= 80 ? 'text-sky-300' : 'text-rose-300') : (pct >= 100 ? 'text-emerald-600' : pct >= 80 ? 'text-sky-600' : 'text-rose-600');
         tabsHtml += `
-          <button onclick="selectSectorTab('${sec.id}', true)" class="text-left px-3 py-2 rounded-xl transition flex items-center justify-between gap-2 border ${isAct ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-sky-400/50' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300 hover:shadow-sm'}">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="text-[11px] font-black truncate">${sec.code}. ${sec.name}</span>
-              ${sec.owner ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black shrink-0">DONO</span>' : ''}
+          <button onclick="selectSectorTab('${sec.id}', true)" class="text-left px-3 py-2 rounded-xl transition flex flex-col justify-between gap-1.5 border ${isAct ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-sky-400/50' : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300 hover:shadow-sm'}">
+            <div class="flex items-center justify-between gap-1.5 w-full">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[11px] font-black truncate">${sec.code}. ${sec.name}</span>
+                ${sec.owner ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[8px] font-black shrink-0">DONO</span>' : ''}
+              </div>
+              <span class="text-[11px] font-black shrink-0 ${pctColor}">${pct.toFixed(1)}%</span>
             </div>
-            <span class="text-xs font-black shrink-0 ${pctColor}">${pct.toFixed(1)}%</span>
+            <div class="w-full h-1 rounded-full overflow-hidden ${isAct ? 'bg-white/15' : 'bg-slate-100'}">
+              <div class="h-full rounded-full ${barColor}" style="width: ${Math.min(pct, 100)}%"></div>
+            </div>
           </button>
         `;
       });
