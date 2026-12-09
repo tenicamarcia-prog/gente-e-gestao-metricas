@@ -1117,42 +1117,42 @@ create policy "Allow all app_state" on public.app_state
       lider_adm: {
         id: 'lider_adm', name: 'Raniere', badge: 'Coordenador • Administrativo',
         role: 'Coordenador • 2. Administrativo',
-        isMaster: false, sectorScope: 'adm', password: 'adm2026', initials: 'RN', color: 'from-emerald-500 to-teal-600'
+        isMaster: false, sectorScope: 'adm', password: 'ateky2026', initials: 'RN', color: 'from-emerald-500 to-teal-600'
       },
       lider_cx: {
         id: 'lider_cx', name: 'Mateus Pilon', badge: 'Coordenador • Customer Experience',
         role: 'Coordenador • 3. Customer Experience (CX)',
-        isMaster: false, sectorScope: 'cx', password: 'cx2026', initials: 'MP', color: 'from-pink-500 to-rose-600'
+        isMaster: false, sectorScope: 'cx', password: 'ateky2026', initials: 'MP', color: 'from-pink-500 to-rose-600'
       },
       lider_cs: {
         id: 'lider_cs', name: 'Fernando Mateus', badge: 'Coordenador • Centro de Soluções',
         role: 'Coordenador • 4. Centro de Soluções (CS)',
-        isMaster: false, sectorScope: 'cs', password: 'cs2026', initials: 'FM', color: 'from-cyan-500 to-blue-600'
+        isMaster: false, sectorScope: 'cs', password: 'ateky2026', initials: 'FM', color: 'from-cyan-500 to-blue-600'
       },
       lider_operacional: {
         id: 'lider_operacional', name: 'Andrei', badge: 'Coordenador • Operacional',
         role: 'Coordenador • 5. Operacional',
-        isMaster: false, sectorScope: 'operacional', password: 'op2026', initials: 'AN', color: 'from-violet-500 to-purple-600'
+        isMaster: false, sectorScope: 'operacional', password: 'ateky2026', initials: 'AN', color: 'from-violet-500 to-purple-600'
       },
       lider_inovacao: {
         id: 'lider_inovacao', name: 'Adriano', badge: 'Coordenador • Inovação',
         role: 'Coordenador • 6. Inovação (NOC / Infra / Projetos)',
-        isMaster: false, sectorScope: 'inovacao', password: 'in2026', initials: 'AD', color: 'from-indigo-500 to-blue-700'
+        isMaster: false, sectorScope: 'inovacao', password: 'ateky2026', initials: 'AD', color: 'from-indigo-500 to-blue-700'
       },
       lider_pr: {
         id: 'lider_pr', name: 'Valdir', badge: 'Coordenador • Regional PR',
         role: 'Coordenador • 8. Regional PR',
-        isMaster: false, sectorScope: 'pr', password: 'pr2026', initials: 'VL', color: 'from-lime-600 to-emerald-700'
+        isMaster: false, sectorScope: 'pr', password: 'ateky2026', initials: 'VL', color: 'from-lime-600 to-emerald-700'
       },
       lider_comercial: {
         id: 'lider_comercial', name: 'Marcela', badge: 'Coordenador • Comercial',
         role: 'Coordenador • 9. Comercial',
-        isMaster: false, sectorScope: 'comercial', password: 'cm2026', initials: 'MC', color: 'from-orange-500 to-red-600'
+        isMaster: false, sectorScope: 'comercial', password: 'ateky2026', initials: 'MC', color: 'from-orange-500 to-red-600'
       },
       viewer: {
         id: 'viewer', name: 'Visualizador', badge: 'Somente Leitura',
         role: 'Acesso Executivo Somente Leitura',
-        isMaster: false, isReadonly: true, sectorScope: 'all', password: 'ver2026', initials: 'VS', color: 'from-slate-500 to-slate-700'
+        isMaster: false, isReadonly: true, sectorScope: 'all', password: 'ateky2026', initials: 'VS', color: 'from-slate-500 to-slate-700'
       }
     };
 
@@ -1275,13 +1275,15 @@ create policy "Allow all app_state" on public.app_state
       demoteAndFix('inovacao', [11, 15, 16, 19], { 12: false });
       demoteAndFix('mkt', [12], {});
       demoteAndFix('pr', [14], { 12: false });
+      const legacyDefaultPasses = new Set(['adm2026', 'cx2026', 'cs2026', 'op2026', 'in2026', 'pr2026', 'cm2026', 'ver2026']);
       const mergedProfiles = {};
       Object.keys(DEFAULT_PROFILES).forEach(pid => {
         const oldP = (parsed.profiles && parsed.profiles[pid]) || {};
+        const keepPass = oldP.password && !legacyDefaultPasses.has(oldP.password) ? oldP.password : DEFAULT_PROFILES[pid].password;
         mergedProfiles[pid] = {
           ...DEFAULT_PROFILES[pid],
           photo: oldP.photo || DEFAULT_PROFILES[pid].photo,
-          password: oldP.password || DEFAULT_PROFILES[pid].password
+          password: keepPass
         };
       });
       parsed.profiles = mergedProfiles;
@@ -1703,8 +1705,8 @@ create policy "Allow all app_state" on public.app_state
       const err = document.getElementById('resetErrorText');
       const validMasters = [
         p.password,
-        STATE.profiles.diego?.password,
-        STATE.profiles.leonan?.password,
+        STATE.profiles.master_diego?.password,
+        STATE.profiles.master_leonan?.password,
         'ateky2026'
       ].filter(Boolean);
       if (!validMasters.includes(authCode)) {
