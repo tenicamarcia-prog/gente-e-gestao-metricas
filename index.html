@@ -65,6 +65,15 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    html, body, * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
     @keyframes mascotFloat {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-10px) rotate(-1.2deg); }
@@ -82,6 +91,15 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    html, body, * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
     #netflixProfileScreen {
       background-color: #000000;
       position: fixed;
@@ -3737,10 +3755,13 @@ create policy "Allow all app_state" on public.app_state
     <div id="spotifyBodyWrap" class="transition-all duration-200">
       <div class="px-3 pt-2.5 pb-2 space-y-2 bg-[#121212]">
         <div class="flex flex-wrap gap-1.5">
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/4lLAc3OP8EKMMzObJrWuxZ?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Sertanejo</button>
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DWTkIwO2HDifB?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Funk</button>
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/6oET9lNk2V3uetULMfI92k?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">MPB</button>
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DWXRqgorJj26U?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Rock</button>
+          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DX4UtSsGT1Sbe?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Flashback</button>
           <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DX8Uebhn9wzrS?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Chill Lofi</button>
           <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DWZeKCadgRdKQ?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Deep Focus</button>
-          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DX4WYpdgoIcn6?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Chill Hits</button>
-          <button onclick="selectSpotifyPreset('https://open.spotify.com/embed/playlist/37i9dQZF1DX0SM0LYsmbMT?utm_source=generator&theme=0')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-[#1DB954]/30 text-[10px] font-bold">Jazz Vibes</button>
         </div>
         <div class="flex gap-1.5">
           <input id="spotifyCustomInput" type="text" placeholder="Cole link do Spotify (playlist/música)..." class="flex-1 bg-black/60 border border-white/15 rounded-lg px-2.5 py-1 text-[11px] text-white placeholder-slate-400 focus:outline-none focus:border-[#1DB954]">
