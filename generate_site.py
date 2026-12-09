@@ -488,7 +488,7 @@ html_template = r'''<!DOCTYPE html>
       <section id="view-dashboard" class="space-y-5">
 
         <!-- HERO BANNER COM AVATAR ATEKY (LAYOUT LIMPO EXECUTIVO) -->
-        <div class="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white px-6 py-6 md:px-10 md:py-7 shadow-sm">
+        <div class="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-r from-white via-sky-50/35 to-indigo-50/40 px-6 py-6 md:px-10 md:py-7 shadow-sm">
           <div class="flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="space-y-3 max-w-2xl z-10">
               <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-500">
@@ -497,17 +497,21 @@ html_template = r'''<!DOCTYPE html>
                 <span>Apuração Mensal</span>
                 <i data-lucide="chevron-right" class="w-3 h-3"></i>
                 <span>Gestão de Metas</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 inline-flex items-center gap-1"><i data-lucide="briefcase" class="w-3 h-3 text-sky-600"></i> Setor Dono: Gente e Gestão</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 inline-flex items-center gap-1"><i data-lucide="briefcase" class="w-3 h-3"></i> Setor Dono: Gente e Gestão</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Ativo (Q1–Q4)</span>
               </div>
               <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
-                Gestão de Metas<br><span class="text-sky-600">Indicadores Gerais Ateky</span>
+                Gestão de Metas<br><span class="bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">Indicadores Gerais Ateky</span>
               </h1>
               <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold">
                 <span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 inline-flex items-center gap-1.5"><i data-lucide="calculator" class="w-3.5 h-3.5"></i> Cálculo Automático • 4 Trimestres</span>
                 <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 inline-flex items-center gap-1.5"><i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> 9 Setores Integrados</span>
                 <span id="lastModifiedBanner" class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i> <span>Base original da planilha</span></span>
                 <span id="heroProfilePill" class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 inline-flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5 text-slate-500"></i> <span id="heroProfilePillText">Perfil: Ateky</span></span>
+              </div>
+              <div class="pt-1 border-t border-slate-100 text-[11px] text-slate-400 font-medium flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                <span>Atualizado via Painel Consolidado Ateky 2026</span>
               </div>
             </div>
             <div class="shrink-0 z-10 flex flex-col items-center">
