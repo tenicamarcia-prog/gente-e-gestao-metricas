@@ -382,6 +382,9 @@ html_template = r'''<!DOCTYPE html>
 
         <!-- Right: Action Pills & Profile -->
         <div class="flex items-center gap-2 shrink-0">
+          <button id="supabaseStatusBtn" onclick="openSupabaseModal()" class="hidden sm:flex px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold items-center gap-1.5 transition" title="Sincronização Supabase">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i> <span id="supabaseStatusLabel" class="hidden lg:inline">Nuvem</span>
+          </button>
           <button onclick="openMathModal()" class="hidden md:flex px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold items-center gap-1.5 transition">
             <i data-lucide="calculator" class="w-3.5 h-3.5 text-sky-600"></i> Fórmulas
           </button>
@@ -411,6 +414,9 @@ html_template = r'''<!DOCTYPE html>
         </div>
         <button onclick="openEditProfileModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-semibold flex items-center gap-2 text-slate-700">
           <i data-lucide="user-cog" class="w-4 h-4 text-sky-600"></i> Editar Perfil &amp; Senha
+        </button>
+        <button onclick="openSupabaseModal()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-semibold flex items-center gap-2 text-slate-700">
+          <i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i> Conectar Supabase (Nuvem)
         </button>
         <button onclick="exportFullBackupJSON()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-50 text-xs font-semibold flex items-center gap-2 text-slate-700">
           <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i> Exportar Backup JSON
@@ -1017,6 +1023,53 @@ html_template = r'''<!DOCTYPE html>
     </div>
   </div>
 
+  <!-- ============================================================== -->
+  <!-- MODAL: CONECTAR SUPABASE (NUVEM)                               -->
+  <!-- ============================================================== -->
+  <div id="supabaseModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i data-lucide="cloud" class="w-4 h-4"></i></span>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Banco de Dados Supabase</h3>
+            <p class="text-[11px] text-slate-500">Salva métricas, réguas, fotos de perfil, senhas e atas na nuvem</p>
+          </div>
+        </div>
+        <button onclick="document.getElementById('supabaseModal').classList.add('hidden')" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">URL do Projeto Supabase</label>
+          <input id="sbUrlInput" type="text" readonly class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-mono text-[11px] text-slate-700" value="https://ethhcvgqhsvzzmvpnati.supabase.co">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Chave Pública (`anon public` em Project Settings → API)</label>
+          <input id="sbKeyInput" type="password" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-mono text-[11px]" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+        </div>
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">1. SQL para rodar 1 vez no SQL Editor do Supabase</span>
+            <button type="button" onclick="copySupabaseSQL()" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[10px] font-bold">Copiar SQL</button>
+          </div>
+          <pre id="sbSqlCode" class="text-[10px] font-mono text-slate-200 overflow-x-auto whitespace-pre-wrap">create table if not exists public.app_state (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table public.app_state enable row level security;
+create policy "Allow all app_state" on public.app_state
+  for all using (true) with check (true);</pre>
+        </div>
+        <p id="sbStatusMsg" class="text-[11px] font-semibold text-slate-500"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('supabaseModal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Fechar</button>
+        <button onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Salvar &amp; Sincronizar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: VISUALIZAR ATA (FOTO OU PDF) -->
   <div id="ataPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
@@ -1143,101 +1196,104 @@ html_template = r'''<!DOCTYPE html>
       return rules;
     }
 
+    function migrateLoadedState(parsed) {
+      if (!(parsed && parsed.sectors && parsed.rules)) return null;
+      const genteSec = parsed.sectors.find(s => s.id === 'gente');
+      const wbGente = WORKBOOK_DATA.sectors.find(s => s.id === 'gente');
+      if (genteSec) {
+        const acompNames = new Set();
+        genteSec.indicators.forEach(ind => {
+          if (ind.group === 'ESTRATÉGICOS') {
+            ind.tier = 'acompanhamento';
+            acompNames.add(ind.name);
+          }
+          if (ind.row === 27) {
+            ind.isPct = true;
+          }
+          if (wbGente && (ind.row === 18 || ind.row === 48 || ind.row === 49)) {
+            const wbInd = wbGente.indicators.find(w => w.row === ind.row);
+            if (wbInd && wbInd.months && ind.months) {
+              Object.keys(wbInd.months).forEach(m => {
+                const wbC = wbInd.months[m];
+                const curC = ind.months[m];
+                if (wbC && curC && wbC.r !== null) {
+                  if (ind.row === 18 && curC.r === null) curC.r = wbC.r;
+                  if ((ind.row === 48 || ind.row === 49) && curC.r !== null && Math.abs(curC.r) > 2 && Math.abs(curC.r) < 15) curC.r = wbC.r;
+                }
+              });
+            }
+          }
+        });
+        if (parsed.rules.gente) {
+          Object.keys(parsed.rules.gente).forEach(qId => {
+            const cfg = parsed.rules.gente[qId];
+            if (cfg && Array.isArray(cfg.metrics)) {
+              cfg.metrics = cfg.metrics.filter(m => !acompNames.has(m.name));
+            }
+          });
+        }
+      }
+      const admSec = parsed.sectors.find(s => s.id === 'adm');
+      if (admSec) {
+        const admTaticoNames = new Set();
+        admSec.indicators.forEach(ind => {
+          if (ind.row >= 24 && ind.tier === 'estrategico') {
+            ind.tier = 'tatico';
+            admTaticoNames.add(ind.name);
+          }
+        });
+        if (parsed.rules.adm && admTaticoNames.size) {
+          Object.keys(parsed.rules.adm).forEach(qId => {
+            const cfg = parsed.rules.adm[qId];
+            if (cfg && Array.isArray(cfg.metrics)) {
+              cfg.metrics = cfg.metrics.filter(m => !admTaticoNames.has(m.name));
+            }
+          });
+        }
+      }
+      const demoteAndFix = (secId, demoteRows, pctFixes) => {
+        const sec = parsed.sectors.find(s => s.id === secId);
+        if (!sec) return;
+        const demoted = new Set();
+        sec.indicators.forEach(ind => {
+          if (demoteRows.includes(ind.row) && ind.tier === 'estrategico') {
+            ind.tier = 'tatico';
+            demoted.add(ind.name);
+          }
+          if (pctFixes[ind.row] !== undefined) ind.isPct = pctFixes[ind.row];
+        });
+        if (parsed.rules[secId] && demoted.size) {
+          Object.keys(parsed.rules[secId]).forEach(qId => {
+            const cfg = parsed.rules[secId][qId];
+            if (cfg && Array.isArray(cfg.metrics)) {
+              cfg.metrics = cfg.metrics.filter(m => !demoted.has(m.name));
+            }
+          });
+        }
+      };
+      demoteAndFix('operacional', [], { 9: true });
+      demoteAndFix('inovacao', [11, 15, 16, 19], { 12: false });
+      demoteAndFix('mkt', [12], {});
+      demoteAndFix('pr', [14], { 12: false });
+      const mergedProfiles = {};
+      Object.keys(DEFAULT_PROFILES).forEach(pid => {
+        const oldP = (parsed.profiles && parsed.profiles[pid]) || {};
+        mergedProfiles[pid] = {
+          ...DEFAULT_PROFILES[pid],
+          photo: oldP.photo || DEFAULT_PROFILES[pid].photo,
+          password: oldP.password || DEFAULT_PROFILES[pid].password
+        };
+      });
+      parsed.profiles = mergedProfiles;
+      return parsed;
+    }
+
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         try {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.sectors && parsed.rules) {
-            const genteSec = parsed.sectors.find(s => s.id === 'gente');
-            const wbGente = WORKBOOK_DATA.sectors.find(s => s.id === 'gente');
-            if (genteSec) {
-              const acompNames = new Set();
-              genteSec.indicators.forEach(ind => {
-                if (ind.group === 'ESTRATÉGICOS') {
-                  ind.tier = 'acompanhamento';
-                  acompNames.add(ind.name);
-                }
-                if (ind.row === 27) {
-                  ind.isPct = true;
-                }
-                if (wbGente && (ind.row === 18 || ind.row === 48 || ind.row === 49)) {
-                  const wbInd = wbGente.indicators.find(w => w.row === ind.row);
-                  if (wbInd && wbInd.months && ind.months) {
-                    Object.keys(wbInd.months).forEach(m => {
-                      const wbC = wbInd.months[m];
-                      const curC = ind.months[m];
-                      if (wbC && curC && wbC.r !== null) {
-                        if (ind.row === 18 && curC.r === null) curC.r = wbC.r;
-                        if ((ind.row === 48 || ind.row === 49) && curC.r !== null && Math.abs(curC.r) > 2 && Math.abs(curC.r) < 15) curC.r = wbC.r;
-                      }
-                    });
-                  }
-                }
-              });
-              if (parsed.rules.gente) {
-                Object.keys(parsed.rules.gente).forEach(qId => {
-                  const cfg = parsed.rules.gente[qId];
-                  if (cfg && Array.isArray(cfg.metrics)) {
-                    cfg.metrics = cfg.metrics.filter(m => !acompNames.has(m.name));
-                  }
-                });
-              }
-            }
-            const admSec = parsed.sectors.find(s => s.id === 'adm');
-            if (admSec) {
-              const admTaticoNames = new Set();
-              admSec.indicators.forEach(ind => {
-                if (ind.row >= 24 && ind.tier === 'estrategico') {
-                  ind.tier = 'tatico';
-                  admTaticoNames.add(ind.name);
-                }
-              });
-              if (parsed.rules.adm && admTaticoNames.size) {
-                Object.keys(parsed.rules.adm).forEach(qId => {
-                  const cfg = parsed.rules.adm[qId];
-                  if (cfg && Array.isArray(cfg.metrics)) {
-                    cfg.metrics = cfg.metrics.filter(m => !admTaticoNames.has(m.name));
-                  }
-                });
-              }
-            }
-            const demoteAndFix = (secId, demoteRows, pctFixes) => {
-              const sec = parsed.sectors.find(s => s.id === secId);
-              if (!sec) return;
-              const demoted = new Set();
-              sec.indicators.forEach(ind => {
-                if (demoteRows.includes(ind.row) && ind.tier === 'estrategico') {
-                  ind.tier = 'tatico';
-                  demoted.add(ind.name);
-                }
-                if (pctFixes[ind.row] !== undefined) ind.isPct = pctFixes[ind.row];
-              });
-              if (parsed.rules[secId] && demoted.size) {
-                Object.keys(parsed.rules[secId]).forEach(qId => {
-                  const cfg = parsed.rules[secId][qId];
-                  if (cfg && Array.isArray(cfg.metrics)) {
-                    cfg.metrics = cfg.metrics.filter(m => !demoted.has(m.name));
-                  }
-                });
-              }
-            };
-            demoteAndFix('operacional', [], { 9: true });
-            demoteAndFix('inovacao', [11, 15, 16, 19], { 12: false });
-            demoteAndFix('mkt', [12], {});
-            demoteAndFix('pr', [14], { 12: false });
-            const mergedProfiles = {};
-            Object.keys(DEFAULT_PROFILES).forEach(pid => {
-              const oldP = (parsed.profiles && parsed.profiles[pid]) || {};
-              mergedProfiles[pid] = {
-                ...DEFAULT_PROFILES[pid],
-                photo: oldP.photo || DEFAULT_PROFILES[pid].photo,
-                password: oldP.password || DEFAULT_PROFILES[pid].password
-              };
-            });
-            parsed.profiles = mergedProfiles;
-            return parsed;
-          }
+          const migrated = migrateLoadedState(JSON.parse(raw));
+          if (migrated) return migrated;
         } catch (e) {}
       }
       return {
@@ -1291,8 +1347,124 @@ html_template = r'''<!DOCTYPE html>
       lucide.createIcons();
     }
 
+    const SUPABASE_URL = 'https://ethhcvgqhsvzzmvpnati.supabase.co';
+    const SUPABASE_KEY_STORAGE = 'ateky_supabase_anon_key';
+    let SUPABASE_ANON_KEY = localStorage.getItem(SUPABASE_KEY_STORAGE) || '';
+    let SUPABASE_SYNC_TIMER = null;
+
+    function updateSupabaseBadge(text, ok = true) {
+      const lbl = document.getElementById('supabaseStatusLabel');
+      const btn = document.getElementById('supabaseStatusBtn');
+      if (lbl) lbl.textContent = text;
+      if (btn) {
+        btn.className = ok
+          ? 'hidden sm:flex px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold items-center gap-1.5 transition'
+          : 'hidden sm:flex px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 text-xs font-bold items-center gap-1.5 transition';
+      }
+    }
+
+    async function syncToSupabase(immediate = false) {
+      if (!SUPABASE_ANON_KEY) {
+        updateSupabaseBadge('Conectar Nuvem', false);
+        return false;
+      }
+      updateSupabaseBadge('Salvando...', true);
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/app_state?on_conflict=id`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify({
+            id: 'main',
+            payload: STATE,
+            updated_at: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        updateSupabaseBadge('Nuvem OK', true);
+        if (immediate) showToast('Dados e fotos salvos no Supabase!');
+        return true;
+      } catch (e) {
+        updateSupabaseBadge('Erro Nuvem', false);
+        if (immediate) showToast('Erro ao salvar no Supabase: verifique a tabela e a chave.');
+        return false;
+      }
+    }
+
+    async function loadFromSupabase() {
+      if (!SUPABASE_ANON_KEY) {
+        updateSupabaseBadge('Conectar Nuvem', false);
+        return;
+      }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/app_state?id=eq.main&select=payload`, {
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length && rows[0].payload) {
+          const remote = migrateLoadedState(rows[0].payload);
+          if (remote) {
+            STATE = remote;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+            renderProfileSelectionScreen();
+            if (CURRENT_USER) {
+              CURRENT_USER = STATE.profiles[CURRENT_USER.id] || CURRENT_USER;
+              refreshLoggedHeaderProfile(CURRENT_USER);
+              renderCurrentTab();
+            }
+          }
+        }
+        updateSupabaseBadge('Nuvem OK', true);
+      } catch (e) {
+        updateSupabaseBadge('Erro Nuvem', false);
+      }
+    }
+
+    function openSupabaseModal() {
+      const dd = document.getElementById('profileDropdown');
+      if (dd) dd.classList.add('hidden');
+      document.getElementById('sbKeyInput').value = SUPABASE_ANON_KEY;
+      document.getElementById('sbStatusMsg').textContent = SUPABASE_ANON_KEY
+        ? 'Chave configurada neste navegador. Clique em Salvar & Sincronizar para enviar/atualizar os dados.'
+        : 'Cole a chave anon public do seu projeto Supabase e execute o SQL acima 1 vez.';
+      document.getElementById('supabaseModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function copySupabaseSQL() {
+      const sql = document.getElementById('sbSqlCode').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(sql);
+      showToast('SQL copiado!');
+    }
+
+    async function saveSupabaseConfig() {
+      const k = document.getElementById('sbKeyInput').value.trim();
+      if (!k) {
+        showToast('Cole a chave anon public do Supabase.');
+        return;
+      }
+      SUPABASE_ANON_KEY = k;
+      localStorage.setItem(SUPABASE_KEY_STORAGE, k);
+      const ok = await syncToSupabase(true);
+      if (ok) {
+        document.getElementById('supabaseModal').classList.add('hidden');
+      }
+    }
+
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+      if (SUPABASE_ANON_KEY) {
+        clearTimeout(SUPABASE_SYNC_TIMER);
+        SUPABASE_SYNC_TIMER = setTimeout(() => syncToSupabase(false), 500);
+      }
     }
 
     function showToast(msg) {
@@ -3262,8 +3434,9 @@ html_template = r'''<!DOCTYPE html>
       downloadTextFile('Ateky_Indicadores_2026_Backup.json', JSON.stringify(STATE, null, 2), 'application/json');
     }
 
-    // Inicializar tela de perfis
+    // Inicializar tela de perfis e sincronizar com Supabase
     renderProfileSelectionScreen();
+    loadFromSupabase();
   </script>
 </body>
 </html>
